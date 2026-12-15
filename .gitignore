@@ -2,3 +2,9 @@ data
 *.pyc
 result
 desc
+# local junk (do not commit build output or editor files)
+.DS_Store
+__pycache__/
+nohup.out
+*.gch
+a.out
