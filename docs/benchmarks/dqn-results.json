@@ -1,0 +1,107 @@
+{
+  "task": "ArmReachEnv: 2-link planar arm, 5 discrete joint actions, 30 steps max",
+  "train_episodes": 1200,
+  "eval_episodes": 100,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "methods": {
+    "random": {
+      "success_mean": 0.2,
+      "success_std": 0.036,
+      "steps_mean": 26.27,
+      "runs": [
+        {
+          "seed": 0,
+          "success": 0.25,
+          "steps": 24.46
+        },
+        {
+          "seed": 1,
+          "success": 0.17,
+          "steps": 27.48
+        },
+        {
+          "seed": 2,
+          "success": 0.18,
+          "steps": 26.88
+        }
+      ]
+    },
+    "greedy": {
+      "success_mean": 0.82,
+      "success_std": 0.014,
+      "steps_mean": 8.7,
+      "runs": [
+        {
+          "seed": 0,
+          "success": 0.83,
+          "steps": 8.09
+        },
+        {
+          "seed": 1,
+          "success": 0.8,
+          "steps": 9.27
+        },
+        {
+          "seed": 2,
+          "success": 0.83,
+          "steps": 8.74
+        }
+      ]
+    },
+    "dqn": {
+      "success_mean": 0.783,
+      "success_std": 0.046,
+      "steps_mean": 10.04,
+      "runs": [
+        {
+          "seed": 0,
+          "success": 0.83,
+          "steps": 8.53,
+          "train_seconds": 2.89
+        },
+        {
+          "seed": 1,
+          "success": 0.8,
+          "steps": 9.82,
+          "train_seconds": 3.16
+        },
+        {
+          "seed": 2,
+          "success": 0.72,
+          "steps": 11.76,
+          "train_seconds": 2.75
+        }
+      ]
+    },
+    "double_dqn": {
+      "success_mean": 0.767,
+      "success_std": 0.026,
+      "steps_mean": 10.28,
+      "runs": [
+        {
+          "seed": 0,
+          "success": 0.78,
+          "steps": 9.53,
+          "train_seconds": 3.22
+        },
+        {
+          "seed": 1,
+          "success": 0.73,
+          "steps": 11.44,
+          "train_seconds": 3.42
+        },
+        {
+          "seed": 2,
+          "success": 0.79,
+          "steps": 9.87,
+          "train_seconds": 3.18
+        }
+      ]
+    }
+  },
+  "elapsed_seconds": 18.9
+}

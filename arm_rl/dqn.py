@@ -70,6 +70,45 @@ class QNetwork:
     def q_values(self, x: np.ndarray) -> np.ndarray:
         return self.forward(x)[0]
 
+    def to_dict(self) -> dict:
+        return {
+            "obs_dim": int(self.obs_dim),
+            "n_actions": int(self.n_actions),
+            "hidden": list(self.hidden),
+            "weights": [w.tolist() for w in self.weights],
+            "biases": [b.tolist() for b in self.biases],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "QNetwork":
+        net = cls(
+            obs_dim=int(data["obs_dim"]),
+            n_actions=int(data["n_actions"]),
+            hidden=tuple(int(h) for h in data["hidden"]),
+            seed=0,
+        )
+        weights = [np.asarray(w, dtype=np.float64) for w in data["weights"]]
+        biases = [np.asarray(b, dtype=np.float64) for b in data["biases"]]
+        if len(weights) != len(net.weights) or any(w.shape != p.shape for w, p in zip(weights, net.weights)):
+            raise ValueError("parameter shapes do not match the network definition")
+        net.weights = weights
+        net.biases = biases
+        return net
+
+    def save(self, path) -> None:
+        import json
+        from pathlib import Path
+
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(self.to_dict(), indent=2) + "\n", encoding="utf-8")
+
+    @classmethod
+    def load(cls, path) -> "QNetwork":
+        import json
+        from pathlib import Path
+
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
     def loss_and_grads(
         self, states: np.ndarray, actions: np.ndarray, targets: np.ndarray
     ) -> tuple[float, list[np.ndarray]]:
@@ -154,9 +193,13 @@ class DQNAgent:
         epsilon_start: float = 1.0,
         epsilon_end: float = 0.05,
         epsilon_decay_steps: int = 3000,
+        double_dqn: bool = False,
         seed: int = 0,
     ) -> None:
         self.n_actions = n_actions
+        self.double_dqn = bool(double_dqn)
+        self.hidden = tuple(hidden)
+        self.obs_dim = int(obs_dim)
         self.gamma = gamma
         self.batch_size = batch_size
         self.warmup_steps = warmup_steps
@@ -188,7 +231,13 @@ class DQNAgent:
         if len(self.buffer) < max(self.warmup_steps, self.batch_size):
             return None
         batch = self.buffer.sample(self.batch_size)
-        next_q_target = self.target.q_values(batch["next_states"]).max(axis=1)
+        next_q_target_all = self.target.q_values(batch["next_states"])
+        if self.double_dqn:
+            # Double DQN: online network selects the action, target network scores it.
+            next_actions = self.online.q_values(batch["next_states"]).argmax(axis=1)
+            next_q_target = next_q_target_all[np.arange(next_actions.size), next_actions]
+        else:
+            next_q_target = next_q_target_all.max(axis=1)
         targets = batch["rewards"] + self.gamma * (1.0 - batch["dones"]) * next_q_target
         loss, grads = self.online.loss_and_grads(batch["states"], batch["actions"], targets)
         self.online.apply_grads(grads)
@@ -196,3 +245,40 @@ class DQNAgent:
         if self.grad_steps % self.target_update_every == 0:
             self.target.copy_from(self.online)
         return loss
+
+    def save(self, path) -> None:
+        """Save the online network and configuration (greedy evaluation only)."""
+        import json
+        from pathlib import Path
+
+        payload = {
+            "format": "arm_rl_dqn_v1",
+            "obs_dim": self.obs_dim,
+            "n_actions": self.n_actions,
+            "hidden": list(self.hidden),
+            "gamma": self.gamma,
+            "double_dqn": self.double_dqn,
+            "online": self.online.to_dict(),
+        }
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        Path(path).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    @classmethod
+    def load(cls, path) -> "DQNAgent":
+        import json
+        from pathlib import Path
+
+        payload = json.loads(Path(path).read_text(encoding="utf-8"))
+        if payload.get("format") != "arm_rl_dqn_v1":
+            raise ValueError("unsupported model format")
+        agent = cls(
+            obs_dim=int(payload["obs_dim"]),
+            n_actions=int(payload["n_actions"]),
+            hidden=tuple(int(h) for h in payload["hidden"]),
+            gamma=float(payload["gamma"]),
+            double_dqn=bool(payload.get("double_dqn", False)),
+            seed=0,
+        )
+        agent.online = QNetwork.from_dict(payload["online"])
+        agent.target.copy_from(agent.online)
+        return agent

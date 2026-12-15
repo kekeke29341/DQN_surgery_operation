@@ -6,8 +6,10 @@ from pathlib import Path
 
 import numpy as np
 
+from .dqn import DQNAgent
 from .env import ArmReachEnv
 from .render import render_raster, render_svg
+from .train import evaluate
 from .train import main as train_main
 
 
@@ -29,6 +31,18 @@ def render_main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def eval_main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Evaluate a saved DQN model")
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--episodes", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=1000)
+    args = parser.parse_args(argv)
+    agent = DQNAgent.load(args.model)
+    success, steps = evaluate(agent, episodes=args.episodes, seed=args.seed)
+    print(f"greedy evaluation: success {success:.2f} ({args.episodes} episodes), mean steps {steps:.1f}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if argv is None:
         import sys
@@ -36,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
         argv = sys.argv[1:]
     if argv and argv[0] == "render":
         return render_main(argv[1:])
+    if argv and argv[0] == "eval":
+        return eval_main(argv[1:])
     train_args = argv[1:] if argv and argv[0] == "train" else argv
     train_main(train_args)
     return 0

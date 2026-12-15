@@ -42,11 +42,12 @@ def train(
     seed: int = 0,
     eval_episodes: int = 50,
     hidden: tuple[int, ...] = (64, 64),
+    double_dqn: bool = False,
     verbose: bool = True,
 ) -> TrainResult:
     t0 = time.time()
     env = ArmReachEnv(seed=seed)
-    agent = DQNAgent(env.obs_dim, env.n_actions, hidden=hidden, seed=seed)
+    agent = DQNAgent(env.obs_dim, env.n_actions, hidden=hidden, double_dqn=double_dqn, seed=seed)
     episode_successes: list[float] = []
     losses: list[float] = []
     for episode in range(episodes):
@@ -84,6 +85,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--episodes", type=int, default=1200)
     parser.add_argument("--eval-episodes", type=int, default=50)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--double-dqn", action="store_true", help="use Double DQN targets")
+    parser.add_argument("--save-model", default=None, help="write the trained Q-network as JSON")
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args(argv)
     print("Arm reach DQN (NumPy reference implementation)")
@@ -91,8 +94,12 @@ def main(argv: list[str] | None = None) -> None:
         episodes=args.episodes,
         seed=args.seed,
         eval_episodes=args.eval_episodes,
+        double_dqn=args.double_dqn,
         verbose=not args.quiet,
     )
+    if args.save_model:
+        result.agent.save(args.save_model)
+        print(f"saved model to {args.save_model}")
     print(
         f"\ngreedy evaluation: success {result.eval_success_rate:.2f} "
         f"({args.eval_episodes} episodes), mean steps {result.eval_mean_steps:.1f}, "
