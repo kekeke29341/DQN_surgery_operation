@@ -4,6 +4,18 @@
 
 2017 年頃の研究コード（Chainer・Python 2・OpenCV で描いた 800×1024 の画像を入力にした DQN、カメラ入力の実験）は `legacy_2017/` にそのまま残しています。このパッケージ `arm_rl/` は、その「離散関節アクション × Q 学習」の構造を、現在の環境で動かしてテストできるよう整理し直した参照実装です。元の実験の数値を再現するものではありません。
 
+## フィジカルAI（強化学習）としての位置づけ
+
+- 2 リンクアームの離散関節アクション制御を、環境との試行錯誤から Q 関数を学習して解く強化学習の参照実装です
+- 経験再生・ターゲットネットワーク・Huber 損失・Double DQN・ε-greedy・学習済みモデルの JSON 保存を NumPy だけで実装し、Q ネットワークの逆伝播はテストで数値勾配と照合しています
+- 同じ環境で Random / 1 ステップ先読み Greedy / DQN / Double DQN を 3 シードで比較し、DQN が学習のみで Greedy に近い成功率に到達することを確認しています
+- 2017 年当時の Chainer・カメラ画像入力・3 次元アームの研究コードは `legacy_2017/` に残しています
+
+関連リポジトリ:
+
+- [biospatial-os](https://github.com/kekeke29341/biospatial-os) — 模倣学習（Behavior Cloning）、VLA（Vision-Language-Action）参照実装、RGB-D 知覚、Pub/Sub バス、複数センサー同期、シミュレーション
+- [robot_arms](https://github.com/kekeke29341/robot_arms) — 実機プロトコル、順運動学・解析ヤコビアン・DLS IK・軌道計画
+
 ## 環境と学習
 
 - 2 リンクの平面アーム（長さ 0.45 m / 0.35 m）
