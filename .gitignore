@@ -1,10 +1,6 @@
-data
-*.pyc
-result
-desc
-# local junk (do not commit build output or editor files)
 .DS_Store
+*.pyc
 __pycache__/
-nohup.out
-*.gch
-a.out
+.pytest_cache/
+.venv/
+output/
