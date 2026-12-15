@@ -40,7 +40,7 @@ def train(
     *,
     episodes: int = 1200,
     seed: int = 0,
-    eval_episodes: int = 50,
+    eval_episodes: int = 100,
     hidden: tuple[int, ...] = (64, 64),
     double_dqn: bool = False,
     verbose: bool = True,
@@ -83,7 +83,7 @@ def train(
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="DQN on the planar arm reaching task")
     parser.add_argument("--episodes", type=int, default=1200)
-    parser.add_argument("--eval-episodes", type=int, default=50)
+    parser.add_argument("--eval-episodes", type=int, default=100)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--double-dqn", action="store_true", help="use Double DQN targets")
     parser.add_argument("--save-model", default=None, help="write the trained Q-network as JSON")

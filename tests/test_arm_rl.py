@@ -62,29 +62,30 @@ def test_replay_buffer_wraps():
 def test_qnetwork_gradients_match_finite_differences():
     rng = np.random.default_rng(0)
     net = QNetwork(obs_dim=3, n_actions=2, hidden=(4, 3), seed=0)
-    states = rng.normal(size=(4, 3))
-    actions = np.array([0, 1, 0, 1])
-    targets = rng.normal(size=4)
-    loss, grads = net.loss_and_grads(states, actions, targets)
-    assert np.isfinite(loss)
-
-    def total_loss() -> float:
-        value, _ = net.loss_and_grads(states, actions, targets)
-        return value
-
+    states = rng.normal(size=(6, 3))
+    actions = np.array([0, 1, 0, 1, 0, 1])
     eps = 1e-6
-    flat = net._flat_params()
-    for index, param in enumerate(flat):
-        flat_idx = rng.integers(0, param.size)
-        idx = np.unravel_index(flat_idx, param.shape)
-        old = param[idx]
-        param[idx] = old + eps
-        plus = total_loss()
-        param[idx] = old - eps
-        minus = total_loss()
-        param[idx] = old
-        numeric = (plus - minus) / (2 * eps)
-        assert numeric == pytest.approx(float(grads[index][idx]), abs=2e-5, rel=1e-4)
+    for targets in (rng.normal(size=6), rng.normal(size=6) * 20.0):
+        loss, grads = net.loss_and_grads(states, actions, targets)
+        assert np.isfinite(loss)
+
+        def total_loss() -> float:
+            value, _ = net.loss_and_grads(states, actions, targets)
+            return value
+
+        flat = net._flat_params()
+        for index, param in enumerate(flat):
+            flat_indices = rng.choice(param.size, size=min(4, param.size), replace=False)
+            for flat_idx in flat_indices:
+                idx = np.unravel_index(int(flat_idx), param.shape)
+                old = param[idx]
+                param[idx] = old + eps
+                plus = total_loss()
+                param[idx] = old - eps
+                minus = total_loss()
+                param[idx] = old
+                numeric = (plus - minus) / (2 * eps)
+                assert numeric == pytest.approx(float(grads[index][idx]), abs=2e-5, rel=1e-4)
 
 
 def test_render_outputs():

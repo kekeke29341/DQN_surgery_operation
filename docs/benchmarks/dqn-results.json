@@ -61,19 +61,19 @@
           "seed": 0,
           "success": 0.83,
           "steps": 8.53,
-          "train_seconds": 2.89
+          "train_seconds": 2.45
         },
         {
           "seed": 1,
           "success": 0.8,
           "steps": 9.82,
-          "train_seconds": 3.16
+          "train_seconds": 2.62
         },
         {
           "seed": 2,
           "success": 0.72,
           "steps": 11.76,
-          "train_seconds": 2.75
+          "train_seconds": 2.31
         }
       ]
     },
@@ -86,22 +86,22 @@
           "seed": 0,
           "success": 0.78,
           "steps": 9.53,
-          "train_seconds": 3.22
+          "train_seconds": 2.67
         },
         {
           "seed": 1,
           "success": 0.73,
           "steps": 11.44,
-          "train_seconds": 3.42
+          "train_seconds": 2.83
         },
         {
           "seed": 2,
           "success": 0.79,
           "steps": 9.87,
-          "train_seconds": 3.18
+          "train_seconds": 2.58
         }
       ]
     }
   },
-  "elapsed_seconds": 18.9
+  "elapsed_seconds": 15.7
 }
